@@ -1,7 +1,24 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+/**
+ * Limpia la URL del proyecto por si se pegó con rutas de más
+ * (ej. ".../rest/v1/", una diagonal final o la URL del panel de Supabase).
+ */
+function normalizeUrl(raw: string | undefined): string {
+  const v = (raw ?? '').trim().replace(/^["']|["']$/g, '')
+  if (!v) return ''
+  const dash = v.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i)
+  if (dash) return `https://${dash[1]}.supabase.co`
+  try {
+    const u = new URL(v.startsWith('http') ? v : `https://${v}`)
+    return `${u.protocol}//${u.host}`
+  } catch {
+    return v.replace(/\/+$/, '')
+  }
+}
+
+const url = normalizeUrl(import.meta.env.VITE_SUPABASE_URL)
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim().replace(/^["']|["']$/g, '')
 
 export const isConfigured = Boolean(url && anonKey && !url.includes('TU-PROYECTO'))
 
