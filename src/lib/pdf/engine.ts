@@ -62,7 +62,7 @@ export function getBrandLogo(): Promise<string | null> {
   return brandLogo
 }
 
-export const NAVY = '#032e4d'
+export const NAVY = '#1b1840'
 export const GRAY_FILL = '#e5e7eb'
 export const LIGHT_FILL = '#f1f5f9'
 

@@ -5,17 +5,17 @@ export default {
     extend: {
       colors: {
         navy: {
-          50: '#eef5fa',
-          100: '#d5e6f2',
-          200: '#adcde5',
-          300: '#7aaed3',
-          400: '#4387b9',
-          500: '#1f6699',
-          600: '#124f7d',
-          700: '#0b3f66',
-          800: '#063656',
-          900: '#032e4d',
-          950: '#021d31',
+          50: '#f4f3ff',
+          100: '#e9e8fe',
+          200: '#d6d3fd',
+          300: '#b7b3fb',
+          400: '#928cf8',
+          500: '#706af4',
+          600: '#5b52e9',
+          700: '#4a40d1',
+          800: '#2f2a8a',
+          900: '#1b1840',
+          950: '#100e28',
         },
       },
       fontFamily: {
@@ -23,7 +23,7 @@ export default {
         display: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(3,46,77,0.06), 0 1px 3px rgba(3,46,77,0.08)',
+        card: '0 1px 2px rgba(27,24,64,0.06), 0 1px 3px rgba(27,24,64,0.08)',
       },
     },
   },
