@@ -233,7 +233,7 @@ export async function buildContractPdf(d: ContractData, folio?: number | null): 
   const lastFirmas = blocks.map((b) => b.type).lastIndexOf('firmas')
   const content: Content[] = []
 
-  if (logo) content.push({ image: logo, fit: [140, 62], alignment: 'center', margin: [0, 0, 0, 8] })
+  if (logo) content.push({ image: logo, fit: [190, 62], alignment: 'center', margin: [0, 0, 0, 8] })
   content.push({ text: tpl.title || 'C O N T R A T O', alignment: 'center', bold: true, fontSize: 15, characterSpacing: 1.5, margin: [0, 0, 0, 12] })
 
   blocks.forEach((b, i) => {
