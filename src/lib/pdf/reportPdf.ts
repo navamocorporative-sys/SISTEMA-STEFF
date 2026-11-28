@@ -33,7 +33,7 @@ export async function buildReportPdf(r: ReportInput): Promise<Blob> {
 
   content.push({
     columns: [
-      logo ? { image: logo, fit: [90, 50], width: 100 } : { text: r.businessName, bold: true, width: 100 },
+      logo ? { image: logo, fit: [130, 45], width: 140 } : { text: r.businessName, bold: true, width: 140 },
       {
         width: '*',
         stack: [

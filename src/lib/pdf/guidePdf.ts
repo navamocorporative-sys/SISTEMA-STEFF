@@ -50,7 +50,7 @@ export async function buildGuidePdf(input: GuidePdfInput): Promise<Blob> {
   const logo = await getBrandLogo()
   const content: Content[] = []
 
-  if (logo) content.push({ image: logo, fit: [120, 70], alignment: 'center', margin: [0, 0, 0, 14] })
+  if (logo) content.push({ image: logo, fit: [190, 62], alignment: 'center', margin: [0, 0, 0, 14] })
 
   content.push(
     labelValue('EJECUCIÓN DEL TRABAJO', g.work_type.toUpperCase()),
