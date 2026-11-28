@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpen, CheckCircle2, Pencil, Plus, Trash2 } from 'luc
 import { Badge, Card, EmptyState, ErrorBlock, Field, LoadingBlock, Modal } from '../../../components/ui'
 import Combobox from '../../../components/Combobox'
 import GuideModal from './GuideModal'
+import MultiAssignForm from './MultiAssignForm'
 import { useQuery } from '../../../hooks/useQuery'
 import { supabase, must } from '../../../lib/supabase'
 import { listStaff } from '../../../lib/data'
@@ -24,6 +25,7 @@ export default function TeamTab({ event }: { event: EventWithClient }) {
   const toast = useToast()
   const confirm = useConfirm()
   const [formOpen, setFormOpen] = useState(false)
+  const [multiOpen, setMultiOpen] = useState(false)
   const [editing, setEditing] = useState<AssignmentWithStaff | null>(null)
   const [guideFor, setGuideFor] = useState<AssignmentWithStaff | null>(null)
 
@@ -71,14 +73,8 @@ export default function TeamTab({ event }: { event: EventWithClient }) {
         title="Equipo asignado al evento"
         actions={
           isAdmin && (
-            <button
-              className="btn-primary btn-sm"
-              onClick={() => {
-                setEditing(null)
-                setFormOpen(true)
-              }}
-            >
-              <Plus className="h-4 w-4" /> Asignar persona
+            <button className="btn-primary btn-sm" onClick={() => setMultiOpen(true)}>
+              <Plus className="h-4 w-4" /> Asignar equipo
             </button>
           )
         }
@@ -158,6 +154,16 @@ export default function TeamTab({ event }: { event: EventWithClient }) {
           </div>
         )}
       </Card>
+
+      <MultiAssignForm
+        open={multiOpen}
+        onClose={() => setMultiOpen(false)}
+        eventId={event.id}
+        staff={q.data.staff}
+        existing={q.data.assignments}
+        busyMap={busyMap}
+        onSaved={() => void q.reload()}
+      />
 
       <AssignmentForm
         open={formOpen}
