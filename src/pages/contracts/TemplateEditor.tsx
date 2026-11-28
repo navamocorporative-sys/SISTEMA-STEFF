@@ -7,7 +7,7 @@ import { cloneContractTemplate } from '../../lib/data'
 import { buildContractPdf } from '../../lib/pdf/contractPdf'
 import { compressImage, publicUrl, uploadFile, validateImage } from '../../lib/storage'
 import { todayISO } from '../../lib/format'
-import logoSteff from '../../assets/logo-documentos.png'
+import logoSteff from '../../assets/logo-steff.png'
 import type { ContractBlock, ContractBlockType, ContractData, ContractTemplate, ContractTemplateContent } from '../../lib/types'
 import { useToast } from '../../context/ToastContext'
 
@@ -215,7 +215,7 @@ export default function TemplateEditor() {
                   </label>
                   {logoPath && (
                     <button className="btn-ghost btn-sm" onClick={() => setLogoPath(null)}>
-                      <X className="h-4 w-4" /> Usar logo predeterminado
+                      <X className="h-4 w-4" /> Usar logo STEFF
                     </button>
                   )}
                   <Checkbox checked={content.show_logo} onChange={(v) => set('show_logo', v)} label="Mostrar logo" />

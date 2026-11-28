@@ -1,5 +1,5 @@
 import type { TDocumentDefinitions } from 'pdfmake/interfaces'
-import logoUrl from '../../assets/logo-documentos.png'
+import logoUrl from '../../assets/logo-steff.png'
 import { imageToDataUrl } from '../storage'
 
 type PdfMakeLike = {
