@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { KeyRound, Plus, Save, Trash2 } from 'lucide-react'
 import { Badge, Card, ErrorBlock, Field, LoadingBlock, Modal, PageHeader, Tabs } from '../components/ui'
 import GuideEditor from '../components/GuideEditor'
@@ -50,10 +51,16 @@ function BusinessTab() {
     e.preventDefault()
     setSaving(true)
     try {
-      const { id: _id, updated_at: _u, ...payload } = f
-      void _id
+      const { id: _id, updated_at: _u, account_id: _a, ...payload } = f
       void _u
-      await must(supabase.from('settings').upsert({ id: 1, ...payload, whatsapp_country_code: payload.whatsapp_country_code.replace(/\D/g, '') || '52' }).select('id').single())
+      void _a
+      const clean = { ...payload, whatsapp_country_code: payload.whatsapp_country_code.replace(/\D/g, '') || '52' }
+      // Si la cuenta ya tiene su fila de configuración se actualiza; si no, se crea.
+      if (_id && _id !== 0 && settings?.updated_at) {
+        await must(supabase.from('settings').update(clean).eq('id', _id).select('id').single())
+      } else {
+        await must(supabase.from('settings').insert(clean).select('id').single())
+      }
       await reloadSettings()
       toast.success('Datos del negocio guardados')
     } catch (err) {
@@ -139,6 +146,17 @@ function AccountTab() {
             <dd>{profile?.role === 'admin' ? 'Administrador' : 'Colaborador'}</dd>
           </div>
         </dl>
+      </Card>
+      <Card title="Legal">
+        <p className="mb-3 text-sm text-slate-500">Consulta los documentos que aceptaste al entrar al sistema.</p>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn-secondary btn-sm" to="/terminos">
+            Términos y condiciones
+          </Link>
+          <Link className="btn-secondary btn-sm" to="/privacidad">
+            Aviso de privacidad
+          </Link>
+        </div>
       </Card>
       <Card title="Cambiar contraseña">
         <form onSubmit={save} className="space-y-4">

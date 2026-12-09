@@ -10,6 +10,8 @@ import {
   PackageCheck,
   Settings,
   Truck,
+  Crown,
+  MessageSquareHeart,
   Users,
   Wallet,
   X,
@@ -17,6 +19,9 @@ import {
 import logoWhite from '../assets/logo-steff-blanco.png'
 import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
+import SteffButton from './SteffButton'
+import { FeedbackProvider, useFeedback } from './Feedback'
+import { moduleName, track } from '../lib/usage'
 
 const NAV = [
   { to: '/', label: 'Inicio', icon: LayoutDashboard, end: true, admin: false },
@@ -30,14 +35,41 @@ const NAV = [
   { to: '/configuracion', label: 'Configuración', icon: Settings, end: false, admin: false },
 ]
 
+const PLATFORM_NAV = { to: '/suscriptores', label: 'Suscriptores', icon: Crown, end: false }
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { profile, isAdmin, signOut } = useAuth()
+  const { profile, isAdmin, isPlatformAdmin, signOut, subscription, settings, account } = useAuth()
+  const feedback = useFeedback()
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-center px-6 pb-6 pt-7">
         <img src={logoWhite} alt="STEFF" className="h-16 w-auto" />
       </div>
+      {!isPlatformAdmin && (
+        <div className="mx-3 mb-4 rounded-lg bg-white/5 px-3 py-2.5">
+          <p className="truncate text-sm font-semibold text-white">{settings?.business_name || account?.name}</p>
+          <p className="text-xs text-navy-200">
+            Plan {subscription.planName}
+            {subscription.isTrial ? ' (prueba)' : ''}
+            {subscription.daysLeft !== null ? ` · ${subscription.daysLeft} día${subscription.daysLeft === 1 ? '' : 's'}` : ''}
+          </p>
+        </div>
+      )}
       <nav className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3">
+        {isPlatformAdmin && (
+          <NavLink
+            to={PLATFORM_NAV.to}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `mb-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                isActive ? 'bg-white text-navy-900 shadow-sm' : 'bg-white/10 text-white hover:bg-white/15'
+              }`
+            }
+          >
+            <PLATFORM_NAV.icon className="h-[18px] w-[18px]" />
+            {PLATFORM_NAV.label}
+          </NavLink>
+        )}
         {NAV.filter((n) => !n.admin || isAdmin).map((n) => (
           <NavLink
             key={n.to}
@@ -55,6 +87,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
+      <div className="space-y-2 px-3 pb-3">
+        <SteffButton kind="equipo" size="sm" className="w-full" />
+        {!isPlatformAdmin && (
+          <button
+            className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-navy-100 transition hover:bg-white/10 hover:text-white"
+            onClick={() => {
+              onNavigate?.()
+              feedback.open()
+            }}
+          >
+            <MessageSquareHeart className="h-4 w-4" /> Danos tu opinión
+          </button>
+        )}
+      </div>
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
           <Avatar name={profile?.full_name || profile?.username || 'U'} size="sm" />
@@ -72,12 +118,21 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export default function Layout() {
+  return (
+    <FeedbackProvider>
+      <LayoutInner />
+    </FeedbackProvider>
+  )
+}
+
+function LayoutInner() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
     setOpen(false)
     window.scrollTo(0, 0)
+    track('page', moduleName(location.pathname))
   }, [location.pathname])
 
   return (

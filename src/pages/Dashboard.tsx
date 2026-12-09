@@ -27,9 +27,13 @@ import { DELIVERY_STATUS, EVENT_STATUS, optionLabel, optionTone, serviceLabel } 
 import { daysUntil, fmtDate, fmtMoney, num, todayISO } from '../lib/format'
 import type { AdCampaign, Backup, Delivery, EventFinance, Expense } from '../lib/types'
 import { useAuth } from '../context/AuthContext'
+import SteffButton from '../components/SteffButton'
+import { useFeedback } from '../components/Feedback'
+import { Crown, MessageSquareHeart } from 'lucide-react'
 
 export default function Dashboard() {
-  const { profile, isAdmin } = useAuth()
+  const { profile, isAdmin, isPlatformAdmin, subscription, settings } = useAuth()
+  const feedback = useFeedback()
   const navigate = useNavigate()
   const [eventOpen, setEventOpen] = useState(false)
   const [clientOpen, setClientOpen] = useState(false)
@@ -111,7 +115,7 @@ export default function Dashboard() {
           <h1 className="mt-1 font-display text-2xl font-extrabold text-white">
             {hello}, {profile?.full_name || profile?.username}
           </h1>
-          <p className="mt-1 text-sm text-navy-100">Este es el resumen de STEFF para hoy.</p>
+          <p className="mt-1 text-sm text-navy-100">Este es el resumen de {settings?.business_name || 'STEFF'} para hoy.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="btn bg-white text-navy-900 hover:bg-navy-50" onClick={() => setEventOpen(true)}>
@@ -127,6 +131,43 @@ export default function Dashboard() {
           </button>
         </div>
       </div>
+
+      {!isPlatformAdmin && (
+        <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-navy-50 p-2 text-navy-700">
+              <Crown className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tu suscripción</p>
+              <p className="font-display text-lg font-bold text-navy-900">
+                Plan {subscription.planName}
+                {subscription.isTrial && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">Prueba gratis</span>}
+              </p>
+              <p className={`text-sm ${subscription.daysLeft !== null && subscription.daysLeft <= 7 ? 'font-semibold text-amber-700' : 'text-slate-500'}`}>
+                {subscription.expiresOn
+                  ? `Vigente hasta el ${fmtDate(subscription.expiresOn)} · ${subscription.daysLeft} día${subscription.daysLeft === 1 ? '' : 's'} restante${subscription.daysLeft === 1 ? '' : 's'}`
+                  : 'Sin fecha de vencimiento'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {subscription.daysLeft !== null && subscription.daysLeft <= 15 && <SteffButton kind="renovar" size="sm" variant="soft" />}
+            <SteffButton kind="equipo" size="sm" />
+          </div>
+        </div>
+      )}
+
+      {!isPlatformAdmin && feedback.pending && (
+        <div className="flex flex-col gap-3 rounded-xl border border-navy-200 bg-navy-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm font-medium text-navy-900">
+            <MessageSquareHeart className="h-5 w-5 text-navy-600" /> ¿Qué te gusta del sistema y qué te gustaría que mejoráramos? Tu opinión nos ayuda mucho.
+          </p>
+          <button className="btn-primary btn-sm" onClick={feedback.open}>
+            Dar mi opinión
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Eventos este mes" value={d.thisMonth.length} icon={<CalendarDays className="h-5 w-5" />} onClick={() => navigate('/eventos/agenda')} />

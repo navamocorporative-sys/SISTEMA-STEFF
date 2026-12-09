@@ -9,6 +9,7 @@ import { fileSafe } from '../../../lib/pdf/engine'
 import { downloadBlob, signedUrl, uploadFile } from '../../../lib/storage'
 import { fmtLongDate } from '../../../lib/format'
 import { sendViaWhatsApp, shareFile } from '../../../lib/whatsapp'
+import { track } from '../../../lib/usage'
 import type { AssignmentWithStaff, EventWithClient, FamilyMember, GuideContent } from '../../../lib/types'
 import { useAuth, useSettings } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
@@ -89,6 +90,7 @@ export default function GuideModal({
     try {
       await save(true)
       downloadBlob(await makePdf(), fileName)
+      track('action', 'Descargó guía PDF')
     } catch (e) {
       toast.error(e)
     } finally {
@@ -122,6 +124,7 @@ export default function GuideModal({
         settings.whatsapp_country_code,
       )
       await markSent()
+      track('action', 'Envió guía por WhatsApp')
       toast.success('Guía lista para enviar por WhatsApp')
     } catch (e) {
       toast.error(e)

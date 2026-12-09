@@ -18,6 +18,7 @@ import TeamTab from './tabs/TeamTab'
 import FamilyTab from './tabs/FamilyTab'
 import MaterialTab from './tabs/MaterialTab'
 import ContractsTab from './tabs/ContractsTab'
+import SteffButton from '../../components/SteffButton'
 
 type TabKey = 'resumen' | 'venta' | 'equipo' | 'familia' | 'material' | 'contratos'
 
@@ -118,6 +119,7 @@ export default function EventDetail() {
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </button>
             )}
+            <SteffButton kind="evento" event={e} variant="soft" />
             <button className="btn-secondary" onClick={() => setEditOpen(true)}>
               <Pencil className="h-4 w-4" /> Editar
             </button>

@@ -10,6 +10,8 @@ import { listClients, listStaff, suggestedDueDate, uniqueProjectNumber } from '.
 import type { Client, DeliveryType, EventRow, EventStatus, Staff } from '../../lib/types'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
+import { coordsFromMapsUrl } from '../../lib/geo'
+import { track } from '../../lib/usage'
 
 type Slot = 'sesion' | 'misa' | 'evento'
 const SLOTS: { key: Slot; label: string }[] = [
@@ -209,6 +211,10 @@ export default function EventForm({
           if (error) toast.error('El evento se guardó, pero no se pudo registrar el anticipo.')
         }
       }
+      // Ubicación para el mapa (si el enlace de Google Maps trae coordenadas). No interrumpe si falla.
+      const coords = coordsFromMapsUrl(f.evento_maps_url) ?? coordsFromMapsUrl(f.misa_maps_url) ?? coordsFromMapsUrl(f.sesion_maps_url)
+      if (coords) await supabase.from('events').update({ lat: coords.lat, lng: coords.lng }).eq('id', saved.id)
+      if (!event) track('action', 'Creó evento')
       toast.success(event ? 'Evento actualizado' : `Evento registrado · Proyecto ${saved.project_number}`)
       onSaved(saved)
       onClose()

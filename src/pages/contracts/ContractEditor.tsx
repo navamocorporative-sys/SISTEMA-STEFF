@@ -11,6 +11,7 @@ import { buildContractPdf } from '../../lib/pdf/contractPdf'
 import { fileSafe } from '../../lib/pdf/engine'
 import { downloadBlob, signedUrl, uploadFile } from '../../lib/storage'
 import { sendViaWhatsApp } from '../../lib/whatsapp'
+import { track } from '../../lib/usage'
 import type {
   Client,
   Contract,
@@ -279,6 +280,7 @@ export default function ContractEditor() {
       const saved = isAdmin ? await save({ silent: true }) : contract
       if (isAdmin && !saved) return
       downloadBlob(await buildContractPdf(data, saved?.folio), fileName(saved?.folio))
+      track('action', 'Descargó contrato PDF')
     } catch (e) {
       toast.error(e)
     } finally {
@@ -306,6 +308,7 @@ export default function ContractEditor() {
         },
         settings.whatsapp_country_code,
       )
+      track('action', 'Envió contrato por WhatsApp')
       toast.success('Contrato listo para enviar por WhatsApp')
     } catch (e) {
       toast.error(e)

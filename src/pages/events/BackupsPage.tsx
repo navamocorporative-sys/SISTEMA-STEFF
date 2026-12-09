@@ -10,6 +10,7 @@ import { fmtDate, todayISO } from '../../lib/format'
 import type { Backup, BackupStatus, Delivery } from '../../lib/types'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../../context/ConfirmContext'
+import SteffButton from '../../components/SteffButton'
 
 interface BackupRow extends Backup {
   events: { id: string; project_number: string; event_type: string; event_date: string; status: string; clients: { full_name: string } | null } | null
@@ -96,15 +97,18 @@ export default function BackupsPage() {
         title="Registro de respaldo y entrega de material"
         subtitle="Dónde quedó respaldado el material de cada evento y su estatus de entrega."
         actions={
-          <button
-            className="btn-primary"
-            onClick={() => {
-              setEditing(null)
-              setOpen(true)
-            }}
-          >
-            <Plus className="h-4 w-4" /> Registrar respaldo
-          </button>
+          <>
+            <SteffButton kind="respaldo" variant="soft" />
+            <button
+              className="btn-primary"
+              onClick={() => {
+                setEditing(null)
+                setOpen(true)
+              }}
+            >
+              <Plus className="h-4 w-4" /> Registrar respaldo
+            </button>
+          </>
         }
       />
 
@@ -113,6 +117,9 @@ export default function BackupsPage() {
           <p className="flex items-center gap-2 text-sm font-bold text-amber-900">
             <AlertTriangle className="h-4 w-4" /> {withoutBackup.length} evento(s) realizados sin respaldo registrado
           </p>
+          <div className="mt-2">
+            <SteffButton kind="respaldo" size="sm" extra={`Tengo ${withoutBackup.length} evento(s) pendientes de respaldar.`} />
+          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {withoutBackup.slice(0, 12).map((e) => (
               <Link key={e.id} to={`/eventos/${e.id}`} className="rounded-md bg-white px-2 py-1 text-xs font-medium text-amber-900 shadow-sm hover:underline">

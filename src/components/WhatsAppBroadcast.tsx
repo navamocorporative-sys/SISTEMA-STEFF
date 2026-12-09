@@ -3,10 +3,11 @@ import { CheckCircle2, ImagePlus, MessageCircle, Send, X } from 'lucide-react'
 import { Field, Modal } from './ui'
 import { supabase } from '../lib/supabase'
 import { compressImage, publicUrl, uploadFile, validateImage } from '../lib/storage'
-import { waLink, waPhone } from '../lib/whatsapp'
+import { openExternal, waLink, waPhone } from '../lib/whatsapp'
 import type { Client } from '../lib/types'
 import { useSettings } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { track } from '../lib/usage'
 
 /**
  * Envío de mensajes de WhatsApp a varios clientes.
@@ -56,8 +57,9 @@ export default function WhatsAppBroadcast({ open, onClose, clients }: { open: bo
   }
 
   const sendTo = async (c: Client) => {
-    window.open(waLink(c.phone, textFor(c), settings.whatsapp_country_code), '_blank')
+    openExternal(waLink(c.phone, textFor(c), settings.whatsapp_country_code))
     setSent((s) => new Set(s).add(c.id))
+    track('action', 'Envió WhatsApp a cliente')
     const { error } = await supabase.from('wa_messages').insert({ client_id: c.id, message: textFor(c), image_path: imagePath })
     if (error) toast.error('El mensaje se abrió en WhatsApp, pero no se pudo guardar en el historial.')
   }

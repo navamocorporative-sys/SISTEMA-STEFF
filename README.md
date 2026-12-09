@@ -25,6 +25,7 @@ Tecnología: React + TypeScript + Vite + Tailwind CSS, base de datos y usuarios 
    1. `supabase/01_esquema.sql` (tablas, seguridad, archivos)
    2. `supabase/02_plantillas.sql` (contrato y guía de trabajo predeterminados)
    3. `supabase/03_crear_admin.sql` — **antes de ejecutarlo cambia la contraseña** que aparece en el archivo.
+   4. `supabase/04_suscripciones.sql` (suscriptores, planes, separación de la información de cada negocio, términos aceptados, opiniones y estadísticas de uso). Se puede ejecutar de nuevo sin perder información.
 3. Ve a **Authentication → Sign In / Providers** y **desactiva “Allow new users to sign up”**. Los usuarios nuevos se crean desde el sistema (Configuración → Usuarios).
 
 Para entrar al sistema: **Usuario:** `admin` · **Contraseña:** la que pusiste en el paso 2.3.
@@ -64,3 +65,9 @@ npm run dev
 - **WhatsApp:** los contratos y guías se generan en PDF, se guardan de forma privada y se envía por WhatsApp un enlace de descarga (válido 30 días). En celular también puedes usar “Compartir PDF” para mandar el archivo directo. Los mensajes a varios clientes se preparan uno por uno con un clic cada uno: WhatsApp no permite el envío masivo automático desde una página sin contratar su API de negocios.
 - **Número de proyecto:** se genera con la fecha del evento en formato AAMMDD (ej. `261003`), igual que en las guías originales.
 - **Archivos:** fotos de familiares, logos, moodboard y promociones se guardan en el bucket `media`; los PDF en el bucket privado `documentos`.
+
+## Suscriptores
+
+- El usuario `admin` es el dueño de la plataforma: en el menú **Suscriptores** crea las cuentas de otros negocios, les da o quita acceso, cambia su plan y los días de su suscripción, y ve sus estadísticas, su equipo, sus eventos en el mapa, sus opiniones y quién aceptó los términos.
+- Cada suscriptor solo ve la información de su negocio; su equipo (usuarios que crea en Configuración → Usuarios) también.
+- Cuando la suscripción vence o se suspende, el suscriptor ve una pantalla para renovar por WhatsApp; su información no se borra.

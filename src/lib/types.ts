@@ -8,11 +8,42 @@ export interface Profile {
   full_name: string
   role: Role
   active: boolean
+  account_id: string | null
+  is_platform_admin?: boolean
   created_at: string
+}
+
+export interface Plan {
+  id: string
+  name: string
+  description: string
+  benefits: string[]
+  price: number
+  duration_days: number
+  sort: number
+  active: boolean
+  created_at: string
+}
+
+export interface Account {
+  id: string
+  name: string
+  plan_id: string | null
+  status: 'activa' | 'suspendida'
+  starts_on: string
+  expires_on: string | null
+  is_trial: boolean
+  phone: string
+  email: string
+  city: string
+  notes: string
+  created_at: string
+  plans?: Pick<Plan, 'id' | 'name' | 'benefits' | 'duration_days'> | null
 }
 
 export interface Settings {
   id: number
+  account_id?: string
   business_name: string
   city: string
   representative_name: string
@@ -103,6 +134,8 @@ export interface EventRow {
   delivery_type: DeliveryType
   print_service: string
   notes: string
+  lat?: number | null
+  lng?: number | null
   created_at: string
   updated_at: string
 }

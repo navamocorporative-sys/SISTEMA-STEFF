@@ -10,6 +10,7 @@ import { daysUntil, fmtDate } from '../../../lib/format'
 import type { Backup, Delivery, EventWithClient, Staff } from '../../../lib/types'
 import { useToast } from '../../../context/ToastContext'
 import { useConfirm } from '../../../context/ConfirmContext'
+import SteffButton from '../../../components/SteffButton'
 
 export default function MaterialTab({ event }: { event: EventWithClient }) {
   const toast = useToast()
@@ -46,6 +47,10 @@ export default function MaterialTab({ event }: { event: EventWithClient }) {
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="flex flex-wrap gap-2 xl:col-span-2">
+        <SteffButton kind="edicion" event={event} variant="soft" size="sm" />
+        <SteffButton kind="respaldo" event={event} variant="soft" size="sm" />
+      </div>
       <Card
         title="Registro de respaldo"
         actions={

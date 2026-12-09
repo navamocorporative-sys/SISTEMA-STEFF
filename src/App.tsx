@@ -5,6 +5,8 @@ import Layout from './components/Layout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { LoadingBlock } from './components/ui'
 import Login from './pages/Login'
+import LegalGate from './components/legal/LegalGate'
+import SubscriptionBlocked from './pages/SubscriptionBlocked'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const EventsLayout = lazy(() => import('./pages/events/EventsLayout'))
@@ -24,6 +26,8 @@ const ClientsPage = lazy(() => import('./pages/clients/ClientsPage'))
 const ClientDetail = lazy(() => import('./pages/clients/ClientDetail'))
 const AdsPage = lazy(() => import('./pages/ads/AdsPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const PlatformPage = lazy(() => import('./pages/platform/PlatformPage'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
 
 function AdminOnly({ children }: { children: ReactNode }) {
   const { isAdmin } = useAuth()
@@ -38,6 +42,12 @@ function AdminOnly({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
+function PlatformOnly({ children }: { children: ReactNode }) {
+  const { isPlatformAdmin } = useAuth()
+  if (!isPlatformAdmin) return <Navigate to="/" replace />
+  return <>{children}</>
+}
+
 function Page({ children }: { children: ReactNode }) {
   return (
     <ErrorBoundary>
@@ -47,7 +57,7 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const { session, ready, profile, profileError, signOut } = useAuth()
+  const { session, ready, profile, profileError, signOut, subscription } = useAuth()
 
   if (!ready) {
     return (
@@ -94,7 +104,10 @@ export default function App() {
     )
   }
 
+  if (subscription.blocked) return <SubscriptionBlocked />
+
   return (
+    <LegalGate>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Page><Dashboard /></Page>} />
@@ -117,8 +130,12 @@ export default function App() {
         <Route path="clientes/:id" element={<Page><ClientDetail /></Page>} />
         <Route path="publicidad" element={<Page><AdsPage /></Page>} />
         <Route path="configuracion" element={<Page><SettingsPage /></Page>} />
+        <Route path="suscriptores" element={<Page><PlatformOnly><PlatformPage /></PlatformOnly></Page>} />
+        <Route path="terminos" element={<Page><LegalPage kind="terminos" /></Page>} />
+        <Route path="privacidad" element={<Page><LegalPage kind="privacidad" /></Page>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </LegalGate>
   )
 }

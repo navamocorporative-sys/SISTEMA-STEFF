@@ -10,6 +10,7 @@ import { DELIVERY_STATUS, EVENT_STATUS, serviceLabel } from '../lib/constants'
 import { daysUntil, fmtDate, todayISO } from '../lib/format'
 import type { Delivery, DeliveryStatus, EventStatus } from '../lib/types'
 import { useToast } from '../context/ToastContext'
+import SteffButton from '../components/SteffButton'
 
 interface DeliveryRow extends Delivery {
   events: {
@@ -90,15 +91,18 @@ export default function DeliveriesPage() {
         title="Entregas"
         subtitle="Registro de estatus de cada evento y de la entrega de su material."
         actions={
-          <button
-            className="btn-primary"
-            onClick={() => {
-              setEditing(null)
-              setOpen(true)
-            }}
-          >
-            <Plus className="h-4 w-4" /> Registrar entrega
-          </button>
+          <>
+            <SteffButton kind="edicion" variant="soft" />
+            <button
+              className="btn-primary"
+              onClick={() => {
+                setEditing(null)
+                setOpen(true)
+              }}
+            >
+              <Plus className="h-4 w-4" /> Registrar entrega
+            </button>
+          </>
         }
       />
 

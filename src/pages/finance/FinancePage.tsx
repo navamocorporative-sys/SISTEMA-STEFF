@@ -10,6 +10,7 @@ import { DELIVERY_STATUS, EVENT_STATUS, GENERAL_EXPENSE_CATEGORIES, optionLabel,
 import { fmtDate, fmtMoney, num, todayISO } from '../../lib/format'
 import { buildReportPdf } from '../../lib/pdf/reportPdf'
 import { downloadBlob } from '../../lib/storage'
+import { track } from '../../lib/usage'
 import type { AdCampaign, Delivery, EventWithClient, Expense, Supplier } from '../../lib/types'
 import { useSettings } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -203,6 +204,7 @@ export default function FinancePage() {
         ],
       })
       downloadBlob(blob, `Finanzas_${periodLabel.replace(/\s+/g, '_')}.pdf`)
+      track('action', 'Exportó finanzas PDF')
     } catch (e) {
       toast.error(e)
     } finally {

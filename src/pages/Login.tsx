@@ -4,6 +4,8 @@ import logo from '../assets/logo-steff.png'
 import { useAuth } from '../context/AuthContext'
 import { friendlyError, isConfigured } from '../lib/supabase'
 import { Spinner } from '../components/ui'
+import LegalModal from '../components/legal/LegalModal'
+import type { LegalKind } from '../components/legal/LegalDoc'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -12,6 +14,7 @@ export default function Login() {
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [legal, setLegal] = useState<LegalKind | null>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -108,7 +111,19 @@ export default function Login() {
             {loading ? <Spinner className="h-4 w-4 text-white" /> : null}
             Entrar
           </button>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Al entrar aceptas los{' '}
+            <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('terminos')}>
+              Términos y condiciones
+            </button>{' '}
+            y el{' '}
+            <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('privacidad')}>
+              Aviso de privacidad
+            </button>
+            .
+          </p>
         </form>
+        <LegalModal kind={legal} onClose={() => setLegal(null)} />
       </div>
     </div>
   )
