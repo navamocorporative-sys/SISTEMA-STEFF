@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Eye, MessageCircle, Pause, Pencil, Play, Plus } from 'lucide-react'
+import { Eye, MessageCircle, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import { Badge, Card, Checkbox, EmptyState, ErrorBlock, Field, InfoRow, LoadingBlock, Modal, SearchInput, StatCard } from '../../components/ui'
 import { useQuery } from '../../hooks/useQuery'
 import { supabase } from '../../lib/supabase'
@@ -17,6 +17,7 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
   const [createOpen, setCreateOpen] = useState(false)
   const [editing, setEditing] = useState<AccountRow | null>(null)
   const [viewing, setViewing] = useState<AccountRow | null>(null)
+  const [deleting, setDeleting] = useState<AccountRow | null>(null)
 
   const rows = useMemo(() => {
     const s = search.trim().toLowerCase()
@@ -142,6 +143,9 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
                             <button className="btn-icon" title="Editar suscripción" onClick={() => setEditing(a)}>
                               <Pencil className="h-4 w-4" />
                             </button>
+                            <button className="btn-icon hover:text-red-600" title="Eliminar suscriptor" onClick={() => setDeleting(a)}>
+                              <Trash2 className="h-4 w-4" />
+                            </button>
                           </>
                         )}
                       </td>
@@ -157,6 +161,7 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
       <CreateAccountModal open={createOpen} onClose={() => setCreateOpen(false)} plans={plans} onSaved={onChanged} />
       {editing && <EditAccountModal account={editing} plans={plans} onClose={() => setEditing(null)} onSaved={onChanged} />}
       {viewing && <AccountDetail account={viewing} onClose={() => setViewing(null)} />}
+      {deleting && <DeleteAccountModal account={deleting} onClose={() => setDeleting(null)} onDeleted={onChanged} />}
     </div>
   )
 }
@@ -590,4 +595,52 @@ function SourceBadge({ source }: { source?: AccountRow['signup_source'] }) {
   if (source === 'google') return <Badge tone="blue">Google</Badge>
   if (source === 'registro') return <Badge tone="green">Se registró solo</Badge>
   return null
+}
+
+function DeleteAccountModal({ account, onClose, onDeleted }: { account: AccountRow; onClose: () => void; onDeleted: () => void }) {
+  const toast = useToast()
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ok = typed.trim().toLowerCase() === account.name.trim().toLowerCase()
+
+  const remove = async () => {
+    if (!ok) return
+    setBusy(true)
+    const { error } = await supabase.rpc('platform_delete_account', { p_id: account.id })
+    setBusy(false)
+    if (error) return toast.error(error)
+    toast.success(`Se eliminó "${account.name}"`)
+    onDeleted()
+    onClose()
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Eliminar suscriptor"
+      size="sm"
+      footer={
+        <>
+          <button className="btn-secondary" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn-danger" onClick={() => void remove()} disabled={!ok || busy}>
+            <Trash2 className="h-4 w-4" /> {busy ? 'Eliminando…' : 'Eliminar para siempre'}
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-4 text-sm text-slate-700">
+        <p>
+          Se borrará para siempre <b>{account.name}</b>: sus {account.events_count} evento(s), {account.clients_count} cliente(s), {account.contracts_count} contrato(s), su equipo,
+          finanzas y los {account.users_count} usuario(s) con los que entran. <b>No se puede deshacer.</b>
+        </p>
+        <p className="rounded-lg bg-amber-50 p-3 text-amber-800">Si solo quieres que ya no entre, mejor usa el botón de pausa (Quitar acceso): así su información se conserva.</p>
+        <Field label={`Para confirmar, escribe: ${account.name}`}>
+          <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus />
+        </Field>
+      </div>
+    </Modal>
+  )
 }
