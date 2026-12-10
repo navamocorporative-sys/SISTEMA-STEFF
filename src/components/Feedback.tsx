@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { track } from '../lib/usage'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { tourPending } from './Tour'
 
 interface FeedbackApi {
   open: () => void
@@ -58,7 +59,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       if (!alive || events.error || (events.count ?? 0) < 1) return
       setPending(true)
       const dismissedAt = flag ? Number(flag) : 0
-      if (isAdmin && (!dismissedAt || Date.now() - dismissedAt > DISMISS_DAYS * 86_400_000)) {
+      // no se encima con el recorrido guiado de la primera vez
+      if (isAdmin && !tourPending(profile.id) && (!dismissedAt || Date.now() - dismissedAt > DISMISS_DAYS * 86_400_000)) {
         window.setTimeout(() => alive && setShow(true), 1500)
       }
     }

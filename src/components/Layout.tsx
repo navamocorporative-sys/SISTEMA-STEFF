@@ -11,6 +11,7 @@ import {
   Settings,
   Truck,
   Crown,
+  Compass,
   MessageSquareHeart,
   Users,
   Wallet,
@@ -21,6 +22,7 @@ import { useAuth } from '../context/AuthContext'
 import { Avatar } from './ui'
 import SteffButton from './SteffButton'
 import { FeedbackProvider, useFeedback } from './Feedback'
+import { TourProvider, useTour } from './Tour'
 import { moduleName, track } from '../lib/usage'
 
 const NAV = [
@@ -40,6 +42,7 @@ const PLATFORM_NAV = { to: '/suscriptores', label: 'Suscriptores', icon: Crown, 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { profile, isAdmin, isPlatformAdmin, signOut, subscription, settings, account } = useAuth()
   const feedback = useFeedback()
+  const tour = useTour()
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-center px-6 pb-6 pt-7">
@@ -74,6 +77,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <NavLink
             key={n.to}
             to={n.to}
+            data-tour={`nav-${n.label === 'Configuración' ? 'configuracion' : n.label.toLowerCase()}`}
             end={n.end}
             onClick={onNavigate}
             className={({ isActive }) =>
@@ -88,9 +92,23 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
       <div className="space-y-2 px-3 pb-3">
-        <SteffButton kind="equipo" size="sm" className="w-full" />
+        {!isPlatformAdmin && (
+          <div data-tour="steff-equipo">
+            <SteffButton kind="equipo" size="sm" className="w-full" />
+          </div>
+        )}
+        <button
+          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-navy-100 transition hover:bg-white/10 hover:text-white"
+          onClick={() => {
+            onNavigate?.()
+            tour.start()
+          }}
+        >
+          <Compass className="h-4 w-4" /> Recorrido guiado
+        </button>
         {!isPlatformAdmin && (
           <button
+            data-tour="opinion"
             className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-navy-100 transition hover:bg-white/10 hover:text-white"
             onClick={() => {
               onNavigate?.()
@@ -120,7 +138,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 export default function Layout() {
   return (
     <FeedbackProvider>
-      <LayoutInner />
+      <TourProvider>
+        <LayoutInner />
+      </TourProvider>
     </FeedbackProvider>
   )
 }
