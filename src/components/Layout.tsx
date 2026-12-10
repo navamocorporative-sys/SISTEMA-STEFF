@@ -54,7 +54,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <p className="truncate text-sm font-semibold text-white">{settings?.business_name || account?.name}</p>
           <p className="text-xs text-navy-200">
             Plan {subscription.planName}
-            {subscription.isTrial ? ' (prueba)' : ''}
             {subscription.daysLeft !== null ? ` · ${subscription.daysLeft} día${subscription.daysLeft === 1 ? '' : 's'}` : ''}
           </p>
         </div>
