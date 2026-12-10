@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { CalendarPlus, Eye, MessageCircle, Pause, Pencil, Play, Plus } from 'lucide-react'
+import { Eye, MessageCircle, Pause, Pencil, Play, Plus } from 'lucide-react'
 import { Badge, Card, Checkbox, EmptyState, ErrorBlock, Field, InfoRow, LoadingBlock, Modal, SearchInput, StatCard } from '../../components/ui'
 import { useQuery } from '../../hooks/useQuery'
 import { supabase } from '../../lib/supabase'
@@ -9,7 +9,7 @@ import { openWhatsApp } from '../../lib/whatsapp'
 import type { EventStatus, Plan } from '../../lib/types'
 import { useToast } from '../../context/ToastContext'
 import type { AccountRow, NameCount } from './types'
-import { accountState, addDaysISO, STATE_LABEL } from './util'
+import { accountState, addDaysISO, daysFromToday, STATE_LABEL } from './util'
 
 export default function AccountsTab({ accounts, plans, onChanged }: { accounts: AccountRow[]; plans: Plan[]; onChanged: () => void }) {
   const toast = useToast()
@@ -99,6 +99,22 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
                         ) : (
                           'Sin vencimiento'
                         )}
+                        {!a.is_mine && (
+                          <div className="mt-1.5 flex flex-wrap gap-1">
+                            {[-30, -7, 7, 30].map((n) => (
+                              <button
+                                key={n}
+                                className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ring-1 transition ${n < 0 ? 'text-red-700 ring-red-200 hover:bg-red-50' : 'text-emerald-700 ring-emerald-200 hover:bg-emerald-50'}`}
+                                title={n < 0 ? `Quitar ${-n} días` : `Agregar ${n} días`}
+                                onClick={() =>
+                                  void save(a, { expires_on: addDaysISO(a.expires_on, n) }, n < 0 ? `Se quitaron ${-n} días` : `Se agregaron ${n} días`)
+                                }
+                              >
+                                {n > 0 ? `+${n}` : n}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="text-center">{a.users_count}</td>
                       <td className="text-center">{a.staff_count}</td>
@@ -110,9 +126,6 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
                         </button>
                         {!a.is_mine && (
                           <>
-                            <button className="btn-icon" title="+30 días" onClick={() => void save(a, { expires_on: addDaysISO(a.expires_on, 30), status: 'activa' }, 'Se agregaron 30 días')}>
-                              <CalendarPlus className="h-4 w-4" />
-                            </button>
                             {a.status === 'activa' ? (
                               <button className="btn-icon hover:text-red-600" title="Quitar acceso" onClick={() => void save(a, { status: 'suspendida' }, 'Acceso suspendido')}>
                                 <Pause className="h-4 w-4" />
@@ -280,6 +293,11 @@ function EditAccountModal({ account, plans, onClose, onSaved }: { account: Accou
   const [saving, setSaving] = useState(false)
 
   const addDays = (n: number) => setExpires(addDaysISO(expires || null, n))
+  const shiftFromToday = (n: number) => {
+    const t = new Date()
+    t.setDate(t.getDate() + n)
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`
+  }
   const applyPlan = () => {
     const p = plans.find((x) => x.id === planId)
     if (p) {
@@ -352,12 +370,31 @@ function EditAccountModal({ account, plans, onClose, onSaved }: { account: Accou
         <Field label="Vence el" hint="Vacío = sin vencimiento">
           <input className="input" type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
         </Field>
-        <div>
-          <span className="label">Agregar tiempo</span>
+        <Field label="Días restantes" hint="Escribe los días que quieres que le queden">
+          <input
+            className="input"
+            type="number"
+            value={expires ? String(daysFromToday(expires)) : ''}
+            placeholder="Sin vencimiento"
+            onChange={(e) => {
+              const v = e.target.value
+              if (v === '') return setExpires('')
+              const n = Number(v)
+              if (Number.isFinite(n)) setExpires(shiftFromToday(Math.round(n)))
+            }}
+          />
+        </Field>
+        <div className="sm:col-span-2">
+          <span className="label">Agregar o quitar días</span>
           <div className="flex flex-wrap gap-2">
-            {[30, 90, 365].map((n) => (
-              <button key={n} type="button" className="btn-secondary btn-sm" onClick={() => addDays(n)}>
-                +{n} días
+            {[-30, -7, -1].map((n) => (
+              <button key={n} type="button" className="btn btn-sm border border-red-200 bg-red-50 text-red-700 hover:bg-red-100" onClick={() => addDays(n)}>
+                {n} {n === -1 ? 'día' : 'días'}
+              </button>
+            ))}
+            {[1, 7, 30, 90, 365].map((n) => (
+              <button key={n} type="button" className="btn btn-sm border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" onClick={() => addDays(n)}>
+                +{n} {n === 1 ? 'día' : 'días'}
               </button>
             ))}
             {selectedPlan && (
