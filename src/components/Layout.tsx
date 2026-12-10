@@ -43,7 +43,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-center px-6 pb-6 pt-7">
-        <img src={logoWhite} alt="STEFF" className="h-16 w-auto" />
+        <img src={logoWhite} alt="STEFF" className="h-auto w-full max-w-[190px]" />
       </div>
       {!isPlatformAdmin && (
         <div className="mx-3 mb-4 rounded-lg bg-white/5 px-3 py-2.5">

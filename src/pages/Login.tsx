@@ -54,7 +54,7 @@ export default function Login() {
 
       <div className="flex flex-1 items-center justify-center bg-white px-6 py-12">
         <form onSubmit={submit} className="w-full max-w-sm">
-          <img src={logo} alt="STEFF" className="mx-auto mb-8 h-24 w-auto" />
+          <img src={logo} alt="STEFF" className="mx-auto mb-8 h-auto w-full max-w-[300px]" />
           <h2 className="text-center text-2xl font-extrabold">Iniciar sesión</h2>
           <p className="mb-8 mt-1 text-center text-sm text-slate-500">Ingresa con tu usuario y contraseña</p>
 
