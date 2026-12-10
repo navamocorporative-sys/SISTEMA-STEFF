@@ -6,7 +6,7 @@ import { friendlyError, isConfigured } from '../lib/supabase'
 import { Spinner } from '../components/ui'
 import LegalModal from '../components/legal/LegalModal'
 import type { LegalKind } from '../components/legal/LegalDoc'
-import { LEGAL_ACCEPT_FLAG } from '../lib/legal'
+import { LEGAL_ACCEPT_FLAG, hasAccepted } from '../lib/legal'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -17,6 +17,7 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [legal, setLegal] = useState<LegalKind | null>(null)
   const [accepted, setAccepted] = useState(false)
+  const knownUser = username.trim() !== '' && hasAccepted(username)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -24,14 +25,13 @@ export default function Login() {
       setError('Escribe tu usuario y contraseña.')
       return
     }
-    if (!accepted) {
-      setError('Para entrar acepta los Términos y condiciones y el Aviso de privacidad.')
-      return
-    }
-    try {
-      sessionStorage.setItem(LEGAL_ACCEPT_FLAG, '1')
-    } catch {
-      /* almacenamiento no disponible */
+    // Si no marca la casilla y nunca ha aceptado, se le pide una sola vez después de entrar
+    if (accepted) {
+      try {
+        sessionStorage.setItem(LEGAL_ACCEPT_FLAG, '1')
+      } catch {
+        /* almacenamiento no disponible */
+      }
     }
     setLoading(true)
     setError(null)
@@ -47,8 +47,6 @@ export default function Login() {
   return (
     <div className="flex min-h-screen">
       <div className="relative hidden flex-1 overflow-hidden bg-gradient-to-br from-navy-900 via-navy-900 to-navy-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/5" />
-        <div className="absolute -bottom-32 -left-16 h-[28rem] w-[28rem] rounded-full bg-white/5" />
         <p className="relative font-display text-sm font-bold uppercase tracking-[0.3em] text-navy-200">Sistema para eventos</p>
         <div className="relative">
           <h1 className="font-display text-4xl font-extrabold leading-tight text-white">
@@ -116,6 +114,7 @@ export default function Login() {
             </button>
           </div>
 
+          {!knownUser && (
           <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">
             <input
               type="checkbox"
@@ -135,6 +134,7 @@ export default function Login() {
               .
             </span>
           </label>
+          )}
 
           {error && <p className="mt-3 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
 

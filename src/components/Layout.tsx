@@ -14,6 +14,7 @@ import {
   Compass,
   MessageSquareHeart,
   Users,
+  UsersRound,
   Wallet,
   X,
 } from 'lucide-react'
@@ -73,6 +74,21 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             {PLATFORM_NAV.label}
           </NavLink>
         )}
+        {!isPlatformAdmin && (
+          <NavLink
+            to="/contratar-equipo"
+            data-tour="steff-equipo"
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `mb-3 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-bold shadow-sm transition ${
+                isActive ? 'bg-white text-emerald-700 ring-2 ring-emerald-400' : 'bg-emerald-500 text-white hover:bg-emerald-400'
+              }`
+            }
+          >
+            <UsersRound className="h-5 w-5" />
+            Contratar equipo para evento
+          </NavLink>
+        )}
         {NAV.filter((n) => !n.admin || isAdmin).map((n) => (
           <NavLink
             key={n.to}
@@ -92,11 +108,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
       <div className="space-y-2 px-3 pb-3">
-        {!isPlatformAdmin && (
-          <div data-tour="steff-equipo">
-            <SteffButton kind="equipo" size="sm" className="w-full" />
-          </div>
-        )}
+        {!isPlatformAdmin && <SteffButton kind="rapido" size="sm" className="w-full" label="WhatsApp rápido" />}
         <button
           className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-navy-100 transition hover:bg-white/10 hover:text-white"
           onClick={() => {

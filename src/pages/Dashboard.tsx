@@ -12,6 +12,7 @@ import {
   Plus,
   TrendingUp,
   UserPlus,
+  UsersRound,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -129,8 +130,31 @@ export default function Dashboard() {
           <button className="btn bg-white/10 text-white hover:bg-white/20" onClick={() => setClientOpen(true)}>
             <UserPlus className="h-4 w-4" /> Cliente
           </button>
+          <SteffButton kind="equipo" />
         </div>
       </div>
+
+      {!isPlatformAdmin && (
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 p-6 text-white shadow-card sm:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="hidden rounded-2xl bg-white/15 p-3 sm:block">
+                <UsersRound className="h-8 w-8" />
+              </div>
+              <div>
+                <p className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">¿Te hace falta personal para tu evento?</p>
+                <p className="mt-2 max-w-2xl text-base text-emerald-50">
+                  Envíanos un mensaje y te apoyamos con fotógrafos, videógrafos, dron, edición y más.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+              <SteffButton kind="rapido" variant="white" size="lg" label="Enviar WhatsApp rápido" />
+              <SteffButton kind="equipo" variant="glass" size="lg" label="Contratar equipo para evento" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {!isPlatformAdmin && (
         <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -153,7 +177,6 @@ export default function Dashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             {subscription.daysLeft !== null && subscription.daysLeft <= 15 && <SteffButton kind="renovar" size="sm" variant="soft" />}
-            <SteffButton kind="equipo" size="sm" />
           </div>
         </div>
       )}

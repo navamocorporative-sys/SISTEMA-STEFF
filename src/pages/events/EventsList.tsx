@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { Badge, EmptyState, ErrorBlock, LoadingBlock, PageHeader, SearchInput } from '../../components/ui'
 import EventForm from '../../components/forms/EventForm'
+import SteffButton from '../../components/SteffButton'
 import { useQuery } from '../../hooks/useQuery'
 import { listEventFinance, listEvents } from '../../lib/data'
 import { EVENT_STATUS, optionLabel, optionTone, serviceLabel } from '../../lib/constants'
@@ -44,9 +45,12 @@ export default function EventsList() {
         title="Eventos"
         subtitle="Datos del cliente y del evento, venta, equipo asignado, familiares, respaldos y entregas."
         actions={
-          <button className="btn-primary" onClick={() => setFormOpen(true)}>
-            <Plus className="h-4 w-4" /> Nuevo evento
-          </button>
+          <>
+            <SteffButton kind="equipo" />
+            <button className="btn-primary" onClick={() => setFormOpen(true)}>
+              <Plus className="h-4 w-4" /> Nuevo evento
+            </button>
+          </>
         }
       />
 

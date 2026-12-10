@@ -92,7 +92,7 @@ export default function DeliveriesPage() {
         subtitle="Registro de estatus de cada evento y de la entrega de su material."
         actions={
           <>
-            <SteffButton kind="edicion" variant="soft" />
+            <SteffButton kind="edicion" />
             <button
               className="btn-primary"
               onClick={() => {

@@ -96,10 +96,14 @@ const STEPS: Step[] = [
     text: 'Planea tus campañas y guarda ideas e inspiración para tus anuncios y redes sociales.',
   },
   {
-    route: '/',
+    route: '/contratar-equipo',
     target: 'steff-equipo',
-    title: 'Contrata al equipo STEFF',
-    text: '¿Necesitas fotógrafos, videógrafos, edición o respaldos? Con este botón nos escribes por WhatsApp. También lo encuentras dentro de tus eventos, entregas y respaldos.',
+    title: 'Contratar equipo para evento',
+    text: '¿Te hace falta personal? Aquí eliges el equipo que necesitas (fotografía, video, dron, edición y más), escribes los detalles de tu evento y nos envías la solicitud por WhatsApp en un clic.',
+    tips: [
+      'También encuentras este botón en Inicio, en tus eventos, en la agenda y en tu equipo humano.',
+      'En entregas y respaldos puedes pedirnos edición o respaldo de material.',
+    ],
   },
   {
     route: '/',

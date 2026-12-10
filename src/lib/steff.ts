@@ -7,7 +7,7 @@ export const STEFF_WHATSAPP = '526623072270'
 export type SteffRequest = 'equipo' | 'evento' | 'edicion' | 'respaldo' | 'renovar'
 
 const INTRO: Record<SteffRequest, string> = {
-  equipo: 'Hola STEFF, me gustaría contratar a su equipo para un evento.',
+  equipo: 'Hola, me hace falta personal para mi evento. ¿Me pueden ayudar?',
   evento: 'Hola STEFF, me gustaría contratar a su equipo para este evento:',
   edicion: 'Hola STEFF, me gustaría solicitar el servicio de edición para este evento:',
   respaldo: 'Hola STEFF, me gustaría solicitar el servicio de respaldo de material:',

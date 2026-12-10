@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ImagePlus, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Avatar, Badge, Checkbox, EmptyState, ErrorBlock, Field, InfoRow, LoadingBlock, Modal, PageHeader, SearchInput } from '../../components/ui'
+import SteffButton from '../../components/SteffButton'
 import { useQuery } from '../../hooks/useQuery'
 import { supabase, must } from '../../lib/supabase'
 import { listStaff } from '../../lib/data'
@@ -70,7 +71,9 @@ export default function StaffPage() {
         title="Registro de equipo humano"
         subtitle="Información completa del personal y su estatus."
         actions={
-          isAdmin && (
+          <>
+          <SteffButton kind="equipo" />
+          {isAdmin && (
             <button
               className="btn-primary"
               onClick={() => {
@@ -80,7 +83,8 @@ export default function StaffPage() {
             >
               <Plus className="h-4 w-4" /> Nueva persona
             </button>
-          )
+          )}
+          </>
         }
       />
       <div className="card">

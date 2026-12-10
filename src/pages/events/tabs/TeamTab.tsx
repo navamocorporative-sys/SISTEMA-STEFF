@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { AlertTriangle, BookOpen, CheckCircle2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Badge, Card, EmptyState, ErrorBlock, Field, LoadingBlock, Modal } from '../../../components/ui'
+import SteffButton from '../../../components/SteffButton'
 import Combobox from '../../../components/Combobox'
 import GuideModal from './GuideModal'
 import MultiAssignForm from './MultiAssignForm'
@@ -72,11 +73,14 @@ export default function TeamTab({ event }: { event: EventWithClient }) {
       <Card
         title="Equipo asignado al evento"
         actions={
-          isAdmin && (
-            <button className="btn-primary btn-sm" onClick={() => setMultiOpen(true)}>
-              <Plus className="h-4 w-4" /> Asignar equipo
-            </button>
-          )
+          <div className="flex flex-wrap gap-2">
+            <SteffButton kind="evento" event={event} size="sm" label="¿Te falta personal? Contratar equipo" />
+            {isAdmin && (
+              <button className="btn-primary btn-sm" onClick={() => setMultiOpen(true)}>
+                <Plus className="h-4 w-4" /> Asignar equipo
+              </button>
+            )}
+          </div>
         }
         bodyClass="p-0"
       >

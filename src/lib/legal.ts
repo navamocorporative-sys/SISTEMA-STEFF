@@ -6,6 +6,34 @@
 export const LEGAL_ACCEPT_FLAG = 'steff-legal-aceptado'
 
 export const LEGAL_VERSION = '2026-12'
+
+const ACCEPTED_KEY = 'steff-legal-usuarios'
+
+function acceptedList(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(ACCEPTED_KEY) ?? '[]') as unknown
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** Guarda en este dispositivo que el usuario ya aceptó (para no volver a pedirlo al entrar). */
+export function rememberAccepted(username: string | null | undefined): void {
+  if (!username) return
+  const key = `${username.trim().toLowerCase()}|${LEGAL_VERSION}`
+  const list = acceptedList()
+  if (list.includes(key)) return
+  try {
+    localStorage.setItem(ACCEPTED_KEY, JSON.stringify([...list, key].slice(-20)))
+  } catch {
+    /* almacenamiento no disponible */
+  }
+}
+
+export function hasAccepted(username: string): boolean {
+  return acceptedList().includes(`${username.trim().toLowerCase()}|${LEGAL_VERSION}`)
+}
 export const LEGAL_UPDATED = '9 de diciembre de 2026'
 
 export interface LegalSection {

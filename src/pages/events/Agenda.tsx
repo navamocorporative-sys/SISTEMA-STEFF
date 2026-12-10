@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isToday, startOfMonth, startOfWeek } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { Badge, Card, ErrorBlock, LoadingBlock, PageHeader } from '../../components/ui'
+import SteffButton from '../../components/SteffButton'
 import EventForm from '../../components/forms/EventForm'
 import { useQuery } from '../../hooks/useQuery'
 import { supabase, must } from '../../lib/supabase'
@@ -72,9 +73,12 @@ export default function Agenda() {
         title="Agenda de eventos"
         subtitle="Consulta la disponibilidad de fechas y del equipo."
         actions={
-          <button className="btn-primary" onClick={() => setFormOpen(true)}>
-            <Plus className="h-4 w-4" /> Nuevo evento
-          </button>
+          <>
+            <SteffButton kind="equipo" />
+            <button className="btn-primary" onClick={() => setFormOpen(true)}>
+              <Plus className="h-4 w-4" /> Nuevo evento
+            </button>
+          </>
         }
       />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_340px]">

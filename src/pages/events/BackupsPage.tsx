@@ -98,7 +98,7 @@ export default function BackupsPage() {
         subtitle="Dónde quedó respaldado el material de cada evento y su estatus de entrega."
         actions={
           <>
-            <SteffButton kind="respaldo" variant="soft" />
+            <SteffButton kind="respaldo" />
             <button
               className="btn-primary"
               onClick={() => {

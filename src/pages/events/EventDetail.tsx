@@ -119,7 +119,7 @@ export default function EventDetail() {
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </button>
             )}
-            <SteffButton kind="evento" event={e} variant="soft" />
+            <SteffButton kind="evento" event={e} />
             <button className="btn-secondary" onClick={() => setEditOpen(true)}>
               <Pencil className="h-4 w-4" /> Editar
             </button>

@@ -9,6 +9,7 @@ import LegalGate from './components/legal/LegalGate'
 import SubscriptionBlocked from './pages/SubscriptionBlocked'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const HireTeamPage = lazy(() => import('./pages/HireTeamPage'))
 const EventsLayout = lazy(() => import('./pages/events/EventsLayout'))
 const EventsList = lazy(() => import('./pages/events/EventsList'))
 const Agenda = lazy(() => import('./pages/events/Agenda'))
@@ -123,6 +124,7 @@ export default function App() {
         <Route path="contratos/nuevo" element={<Page><ContractEditor /></Page>} />
         <Route path="contratos/:id" element={<Page><ContractEditor /></Page>} />
         <Route path="contratos/plantillas/:id" element={<Page><AdminOnly><TemplateEditor /></AdminOnly></Page>} />
+        <Route path="contratar-equipo" element={<Page><HireTeamPage /></Page>} />
         <Route path="entregas" element={<Page><DeliveriesPage /></Page>} />
         <Route path="finanzas" element={<Page><AdminOnly><FinancePage /></AdminOnly></Page>} />
         <Route path="proveedores" element={<Page><AdminOnly><SuppliersPage /></AdminOnly></Page>} />

@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { KeyRound, Plus, Save, Trash2 } from 'lucide-react'
 import { Badge, Card, ErrorBlock, Field, LoadingBlock, Modal, PageHeader, Tabs } from '../components/ui'
 import GuideEditor from '../components/GuideEditor'
@@ -19,7 +18,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<TabKey>(isAdmin ? 'negocio' : 'cuenta')
   return (
     <div>
-      <PageHeader title="Configuración" subtitle="Datos del negocio, usuarios, contraseña y guía de trabajo predeterminada." />
+      <PageHeader title="Configuración" subtitle="Datos del negocio, usuarios y guía de trabajo predeterminada." />
       <Tabs<TabKey>
         value={tab}
         onChange={setTab}
@@ -105,7 +104,7 @@ function BusinessTab() {
 }
 
 function AccountTab() {
-  const { profile } = useAuth()
+  const { profile, isPlatformAdmin } = useAuth()
   const toast = useToast()
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -147,30 +146,21 @@ function AccountTab() {
           </div>
         </dl>
       </Card>
-      <Card title="Legal">
-        <p className="mb-3 text-sm text-slate-500">Consulta los documentos que aceptaste al entrar al sistema.</p>
-        <div className="flex flex-wrap gap-2">
-          <Link className="btn-secondary btn-sm" to="/terminos">
-            Términos y condiciones
-          </Link>
-          <Link className="btn-secondary btn-sm" to="/privacidad">
-            Aviso de privacidad
-          </Link>
-        </div>
-      </Card>
-      <Card title="Cambiar contraseña">
-        <form onSubmit={save} className="space-y-4">
-          <Field label="Nueva contraseña" hint="Mínimo 8 caracteres">
-            <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-          </Field>
-          <Field label="Confirmar contraseña">
-            <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
-          </Field>
-          <button className="btn-primary" disabled={saving}>
-            <KeyRound className="h-4 w-4" /> {saving ? 'Guardando…' : 'Cambiar contraseña'}
-          </button>
-        </form>
-      </Card>
+      {isPlatformAdmin && (
+        <Card title="Cambiar contraseña">
+          <form onSubmit={save} className="space-y-4">
+            <Field label="Nueva contraseña" hint="Mínimo 8 caracteres">
+              <input className="input" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+            </Field>
+            <Field label="Confirmar contraseña">
+              <input className="input" type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />
+            </Field>
+            <button className="btn-primary" disabled={saving}>
+              <KeyRound className="h-4 w-4" /> {saving ? 'Guardando…' : 'Cambiar contraseña'}
+            </button>
+          </form>
+        </Card>
+      )}
     </div>
   )
 }

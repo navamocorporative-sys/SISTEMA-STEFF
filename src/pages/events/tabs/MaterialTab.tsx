@@ -48,8 +48,8 @@ export default function MaterialTab({ event }: { event: EventWithClient }) {
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
       <div className="flex flex-wrap gap-2 xl:col-span-2">
-        <SteffButton kind="edicion" event={event} variant="soft" size="sm" />
-        <SteffButton kind="respaldo" event={event} variant="soft" size="sm" />
+        <SteffButton kind="edicion" event={event} />
+        <SteffButton kind="respaldo" event={event} />
       </div>
       <Card
         title="Registro de respaldo"
