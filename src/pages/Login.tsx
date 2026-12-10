@@ -6,6 +6,7 @@ import { friendlyError, isConfigured } from '../lib/supabase'
 import { Spinner } from '../components/ui'
 import LegalModal from '../components/legal/LegalModal'
 import type { LegalKind } from '../components/legal/LegalDoc'
+import { LEGAL_ACCEPT_FLAG } from '../lib/legal'
 
 export default function Login() {
   const { signIn } = useAuth()
@@ -15,12 +16,22 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [legal, setLegal] = useState<LegalKind | null>(null)
+  const [accepted, setAccepted] = useState(false)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!username.trim() || !password) {
       setError('Escribe tu usuario y contraseña.')
       return
+    }
+    if (!accepted) {
+      setError('Para entrar acepta los Términos y condiciones y el Aviso de privacidad.')
+      return
+    }
+    try {
+      sessionStorage.setItem(LEGAL_ACCEPT_FLAG, '1')
+    } catch {
+      /* almacenamiento no disponible */
     }
     setLoading(true)
     setError(null)
@@ -105,23 +116,33 @@ export default function Login() {
             </button>
           </div>
 
+          <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-navy-700 focus:ring-navy-500"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+            />
+            <span>
+              He leído y acepto los{' '}
+              <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('terminos')}>
+                Términos y condiciones
+              </button>{' '}
+              y el{' '}
+              <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('privacidad')}>
+                Aviso de privacidad
+              </button>
+              .
+            </span>
+          </label>
+
           {error && <p className="mt-3 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
 
           <button type="submit" className="btn-primary mt-6 w-full py-2.5" disabled={loading}>
             {loading ? <Spinner className="h-4 w-4 text-white" /> : null}
             Entrar
           </button>
-          <p className="mt-6 text-center text-xs text-slate-400">
-            Al entrar aceptas los{' '}
-            <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('terminos')}>
-              Términos y condiciones
-            </button>{' '}
-            y el{' '}
-            <button type="button" className="font-semibold text-navy-700 hover:underline" onClick={() => setLegal('privacidad')}>
-              Aviso de privacidad
-            </button>
-            .
-          </p>
+
         </form>
         <LegalModal kind={legal} onClose={() => setLegal(null)} />
       </div>

@@ -2,6 +2,9 @@
 // Si cambias el contenido de forma importante, cambia LEGAL_VERSION para que
 // todos los usuarios vuelvan a aceptarlos.
 
+/** Marca que el usuario aceptó en la pantalla de inicio de sesión (se registra al entrar). */
+export const LEGAL_ACCEPT_FLAG = 'steff-legal-aceptado'
+
 export const LEGAL_VERSION = '2026-12'
 export const LEGAL_UPDATED = '9 de diciembre de 2026'
 

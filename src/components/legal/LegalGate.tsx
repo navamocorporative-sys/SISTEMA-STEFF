@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { LEGAL_VERSION } from '../../lib/legal'
+import { LEGAL_ACCEPT_FLAG, LEGAL_VERSION } from '../../lib/legal'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { LoadingBlock, Checkbox } from '../ui'
@@ -30,8 +30,23 @@ export default function LegalGate({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (!alive) return
         // Si la tabla aún no existe (migración pendiente) no bloqueamos el sistema.
-        if (error) setState('ok')
-        else setState(data ? 'ok' : 'pending')
+        if (error) return setState('ok')
+        if (data) return setState('ok')
+        let flagged = false
+        try {
+          flagged = sessionStorage.getItem(LEGAL_ACCEPT_FLAG) === '1'
+          sessionStorage.removeItem(LEGAL_ACCEPT_FLAG)
+        } catch {
+          /* almacenamiento no disponible */
+        }
+        if (!flagged) return setState('pending')
+        // Aceptó en la pantalla de inicio de sesión: se registra la aceptación (fecha, usuario y dispositivo)
+        void supabase
+          .from('legal_acceptances')
+          .insert({ version: LEGAL_VERSION, user_agent: navigator.userAgent.slice(0, 300) })
+          .then(({ error: insErr }) => {
+            if (alive) setState(!insErr || insErr.code === '23505' ? 'ok' : 'pending')
+          })
       })
     return () => {
       alive = false
