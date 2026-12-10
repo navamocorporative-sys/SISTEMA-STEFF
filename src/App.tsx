@@ -7,6 +7,7 @@ import { LoadingBlock } from './components/ui'
 import Login from './pages/Login'
 import LegalGate from './components/legal/LegalGate'
 import SubscriptionBlocked from './pages/SubscriptionBlocked'
+import AccountSetup from './pages/AccountSetup'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const HireTeamPage = lazy(() => import('./pages/HireTeamPage'))
@@ -58,7 +59,7 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  const { session, ready, profile, profileError, signOut, subscription } = useAuth()
+  const { session, ready, profile, profileError, signOut, subscription, account, isAdmin, isPlatformAdmin } = useAuth()
 
   if (!ready) {
     return (
@@ -106,6 +107,7 @@ export default function App() {
   }
 
   if (subscription.blocked) return <SubscriptionBlocked />
+  if (account?.needs_setup && isAdmin && !isPlatformAdmin) return <AccountSetup />
 
   return (
     <LegalGate>

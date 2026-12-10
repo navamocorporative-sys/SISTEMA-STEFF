@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase, usernameToEmail, friendlyError } from '../lib/supabase'
+import { googleEnabled, supabase, usernameToEmail, friendlyError } from '../lib/supabase'
 import type { Account, Profile, Settings } from '../lib/types'
 import { daysUntil } from '../lib/format'
 
@@ -11,6 +11,15 @@ export interface SubscriptionState {
   isTrial: boolean
   blocked: boolean
   reason: 'suspendida' | 'vencida' | null
+}
+
+export interface SignUpData {
+  business: string
+  fullName: string
+  phone: string
+  city: string
+  email: string
+  password: string
 }
 
 interface AuthApi {
@@ -25,6 +34,9 @@ interface AuthApi {
   ready: boolean
   profileError: string | null
   signIn: (username: string, password: string) => Promise<void>
+  /** Crea la cuenta; regresa 'confirmar' si Supabase pide confirmar el correo */
+  signUp: (data: SignUpData) => Promise<'listo' | 'confirmar'>
+  signInWithGoogle: () => Promise<void>
   signOut: () => Promise<void>
   reloadSettings: () => Promise<void>
   reloadProfile: () => Promise<void>
@@ -107,6 +119,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSettings(null)
         setAccount(null)
       }
+      if (event === 'SIGNED_IN' && /[?&](code|error)=/.test(window.location.search)) {
+        // Regresó de Google: limpia ?code=… de la dirección
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.hash || '#/'}`)
+      }
       if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
         // Se difiere para no bloquear el callback de Supabase.
         window.setTimeout(() => {
@@ -135,6 +151,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [loadProfile, reloadSettings, reloadAccount],
   )
+
+  const signUp = useCallback(
+    async (d: SignUpData): Promise<'listo' | 'confirmar'> => {
+      const { data, error } = await supabase.auth.signUp({
+        email: d.email.trim().toLowerCase(),
+        password: d.password,
+        options: {
+          data: { full_name: d.fullName.trim(), business_name: d.business.trim(), phone: d.phone.trim(), city: d.city.trim() },
+          emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+        },
+      })
+      if (error) throw error
+      // Supabase regresa un usuario sin identidades cuando el correo ya estaba registrado
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        throw new Error('User already registered')
+      }
+      if (!data.session) return 'confirmar'
+      setSession(data.session)
+      await loadProfile(data.user?.id)
+      await Promise.all([reloadSettings(), reloadAccount()])
+      return 'listo'
+    },
+    [loadProfile, reloadSettings, reloadAccount],
+  )
+
+  const signInWithGoogle = useCallback(async () => {
+    // Si Google aún no está activado en Supabase se avisa aquí, en lugar de abrir una página de error
+    const enabled = await googleEnabled()
+    if (enabled === false) throw new Error('provider is not enabled')
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
+    })
+    if (error) throw error
+  }, [])
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
@@ -178,11 +229,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ready,
       profileError,
       signIn,
+      signUp,
+      signInWithGoogle,
       signOut,
       reloadSettings,
       reloadProfile,
     }),
-    [session, profile, account, subscription, settings, ready, profileError, signIn, signOut, reloadSettings, reloadProfile, reloadAccount],
+    [session, profile, account, subscription, settings, ready, profileError, signIn, signUp, signInWithGoogle, signOut, reloadSettings, reloadProfile, reloadAccount],
   )
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>

@@ -16,6 +16,18 @@ export default function PlansTab({ plans, accounts, onChanged }: { plans: Plan[]
 
   const usage = (id: string) => accounts.filter((a) => a.plan_id === id && !a.is_mine).length
 
+  // El plan que reciben quienes crean su cuenta solos (con su prueba gratis)
+  const makeSignupDefault = async (p: Plan) => {
+    try {
+      await must(supabase.from('plans').update({ is_signup_default: false }).neq('id', p.id).select('id'))
+      await must(supabase.from('plans').update({ is_signup_default: true }).eq('id', p.id).select('id'))
+      toast.success(`Los registros nuevos recibirán el plan ${p.name}`)
+      onChanged()
+    } catch (e) {
+      toast.error(e)
+    }
+  }
+
   const remove = async (p: Plan) => {
     if (usage(p.id) > 0) return toast.error('Este plan tiene suscriptores. Desactívalo en lugar de eliminarlo, o cámbialos de plan primero.')
     if (!(await confirm({ title: 'Eliminar plan', text: `¿Eliminar el plan "${p.name}"?` }))) return
@@ -54,7 +66,10 @@ export default function PlansTab({ plans, accounts, onChanged }: { plans: Plan[]
                   <h3 className="text-lg font-bold text-navy-900">{p.name}</h3>
                   <p className="text-sm text-slate-500">{p.description}</p>
                 </div>
-                {!p.active && <Badge>Inactivo</Badge>}
+                <div className="flex flex-col items-end gap-1">
+                  {!p.active && <Badge>Inactivo</Badge>}
+                  {p.is_signup_default && <Badge tone="green">Registros nuevos</Badge>}
+                </div>
               </div>
               <p className="mt-3 font-display text-2xl font-extrabold text-navy-900">
                 {Number(p.price) > 0 ? fmtMoney(p.price) : 'Precio por definir'}
@@ -69,7 +84,14 @@ export default function PlansTab({ plans, accounts, onChanged }: { plans: Plan[]
                 ))}
               </ul>
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                <span className="text-xs text-slate-500">{usage(p.id)} suscriptor(es)</span>
+                <div>
+                  <span className="block text-xs text-slate-500">{usage(p.id)} suscriptor(es)</span>
+                  {!p.is_signup_default && p.active && (
+                    <button className="text-xs font-semibold text-navy-700 hover:underline" onClick={() => void makeSignupDefault(p)}>
+                      Usar para registros nuevos
+                    </button>
+                  )}
+                </div>
                 <div>
                   <button
                     className="btn-icon"

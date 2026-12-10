@@ -77,9 +77,13 @@ export default function AccountsTab({ accounts, plans, onChanged }: { accounts: 
                     <tr key={a.id}>
                       <td>
                         <button className="text-left" onClick={() => setViewing(a)}>
-                          <p className="font-semibold text-navy-900 hover:underline">{a.name}</p>
+                          <p className="flex flex-wrap items-center gap-1.5 font-semibold text-navy-900 hover:underline">
+                            {a.name}
+                            {!a.is_mine && <SourceBadge source={a.signup_source} />}
+                            {a.needs_setup && <Badge tone="amber">Sin completar datos</Badge>}
+                          </p>
                           <p className="text-xs text-slate-400">
-                            {a.owner_username ? `Usuario: ${a.owner_username}` : ''}
+                            {a.owner_username ? (a.owner_username.includes('@') ? a.owner_username : `Usuario: ${a.owner_username}`) : ''}
                             {a.phone ? ` · ${a.phone}` : ''}
                           </p>
                         </button>
@@ -474,6 +478,11 @@ function AccountDetail({ account, onClose }: { account: AccountRow; onClose: () 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card title="Datos del suscriptor">
               <dl className="divide-y divide-slate-100">
+                <InfoRow label="Dueño">{account.owner_name}</InfoRow>
+                <InfoRow label="Correo de acceso">{account.owner_email && !account.owner_email.endsWith('@steff.app') ? account.owner_email : account.owner_username}</InfoRow>
+                <InfoRow label="Cómo llegó">
+                  {account.signup_source === 'google' ? 'Se registró con Google' : account.signup_source === 'registro' ? 'Se registró con su correo' : 'Lo creaste tú'}
+                </InfoRow>
                 <InfoRow label="Teléfono">{account.phone}</InfoRow>
                 <InfoRow label="Correo">{account.email}</InfoRow>
                 <InfoRow label="Ciudad">{account.city}</InfoRow>
@@ -575,4 +584,10 @@ function AccountDetail({ account, onClose }: { account: AccountRow; onClose: () 
       )}
     </Modal>
   )
+}
+
+function SourceBadge({ source }: { source?: AccountRow['signup_source'] }) {
+  if (source === 'google') return <Badge tone="blue">Google</Badge>
+  if (source === 'registro') return <Badge tone="green">Se registró solo</Badge>
+  return null
 }

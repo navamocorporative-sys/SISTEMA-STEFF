@@ -14,6 +14,10 @@ export interface AccountRow {
   plan_name: string | null
   is_mine: boolean
   owner_username: string | null
+  owner_name?: string | null
+  owner_email?: string | null
+  signup_source?: 'admin' | 'registro' | 'google'
+  needs_setup?: boolean
   users_count: number
   staff_count: number
   events_count: number

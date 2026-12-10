@@ -14,6 +14,7 @@ export interface Profile {
 }
 
 export interface Plan {
+  is_signup_default?: boolean
   id: string
   name: string
   description: string
@@ -38,6 +39,8 @@ export interface Account {
   city: string
   notes: string
   created_at: string
+  signup_source?: 'admin' | 'registro' | 'google'
+  needs_setup?: boolean
   plans?: Pick<Plan, 'id' | 'name' | 'benefits' | 'duration_days'> | null
 }
 

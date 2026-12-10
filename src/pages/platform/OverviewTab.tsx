@@ -60,6 +60,7 @@ export default function OverviewTab({ accounts }: { accounts: AccountRow[] }) {
       porVencer: states.filter((s) => s === 'por_vencer').length,
       vencidas: states.filter((s) => s === 'vencida' || s === 'suspendida').length,
       eventos: subs.reduce((s, a) => s + Number(a.events_count), 0),
+      registros30: subs.filter((a) => a.signup_source && a.signup_source !== 'admin' && Date.now() - new Date(a.created_at).getTime() < 30 * 86_400_000).length,
     }
   }, [subs])
 
@@ -71,7 +72,7 @@ export default function OverviewTab({ accounts }: { accounts: AccountRow[] }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Suscriptores" value={kpi.total} icon={<Users className="h-5 w-5" />} />
+        <StatCard label="Suscriptores" value={kpi.total} icon={<Users className="h-5 w-5" />} hint={`${kpi.registros30} se registraron solos (30 días)`} />
         <StatCard label="Con acceso" value={kpi.activas} icon={<Activity className="h-5 w-5" />} tone="green" />
         <StatCard label="En prueba gratis" value={kpi.prueba} icon={<Gift className="h-5 w-5" />} tone="blue" />
         <StatCard label="Vencen en 7 días" value={kpi.porVencer} icon={<Clock className="h-5 w-5" />} tone="amber" />

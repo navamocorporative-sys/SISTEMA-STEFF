@@ -26,6 +26,7 @@ Tecnología: React + TypeScript + Vite + Tailwind CSS, base de datos y usuarios 
    2. `supabase/02_plantillas.sql` (contrato y guía de trabajo predeterminados)
    3. `supabase/03_crear_admin.sql` — **antes de ejecutarlo cambia la contraseña** que aparece en el archivo.
    4. `supabase/04_suscripciones.sql` (suscriptores, planes, separación de la información de cada negocio, términos aceptados, opiniones y estadísticas de uso). Se puede ejecutar de nuevo sin perder información.
+   5. `supabase/05_registro.sql` (que tus suscriptores puedan crear su cuenta solos, con correo o con Google, y reciban 90 días gratis).
 3. Ve a **Authentication → Sign In / Providers** y **desactiva “Allow new users to sign up”**. Los usuarios nuevos se crean desde el sistema (Configuración → Usuarios).
 
 Para entrar al sistema: **Usuario:** `admin` · **Contraseña:** la que pusiste en el paso 2.3.
