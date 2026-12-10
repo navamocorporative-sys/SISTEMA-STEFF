@@ -47,6 +47,8 @@ export default function Login() {
   return (
     <div className="flex min-h-screen">
       <div className="relative hidden flex-1 overflow-hidden bg-gradient-to-br from-navy-900 via-navy-900 to-navy-950 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-white/5" />
+        <div className="absolute -bottom-32 -left-16 h-[28rem] w-[28rem] rounded-full bg-white/5" />
         <p className="relative font-display text-sm font-bold uppercase tracking-[0.3em] text-navy-200">Sistema para eventos</p>
         <div className="relative">
           <h1 className="font-display text-4xl font-extrabold leading-tight text-white">
